@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# git-branch-triage - triage local git branches: age, merge state, upstream, safe prune.
+set -euo pipefail
+
+VERSION="0.2.0"
+PRUNE_MERGED=0
+ASSUME_YES=0
+MAX_AGE_DAYS=30
+BASE_REF=""
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=../lib/triage-lib.sh
+source "$SCRIPT_DIR/../lib/triage-lib.sh"
+
+usage() {
+  cat <<'EOF'
+usage: git-branch-triage [--prune-merged] [--yes] [--max-age DAYS] [--base REF] [--help] [--version]
+
+Reports local branches with last-commit age, merge status into the base branch,
+and upstream state. Nothing is deleted unless --prune-merged is given.
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --prune-merged) PRUNE_MERGED=1; shift ;;
+    --yes) ASSUME_YES=1; shift ;;
+    --max-age)
+      if [[ $# -lt 2 || ! "$2" =~ ^[0-9]+$ ]]; then
+        echo "error: --max-age needs a non-negative integer" >&2
+        exit 2
+      fi
+      MAX_AGE_DAYS="$2"
+      shift 2
+      ;;
+    --base)
+      if [[ $# -lt 2 || -z "$2" ]]; then
+        echo "error: --base needs a ref" >&2
+        exit 2
+      fi
+      BASE_REF="$2"
+      shift 2
+      ;;
+    --help|-h) usage; exit 0 ;;
+    --version) printf 'git-branch-triage %s\n' "$VERSION"; exit 0 ;;
+    -*) echo "error: unknown option: $1" >&2; usage >&2; exit 2 ;;
+    *) echo "error: unexpected argument: $1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "error: not inside a git work tree" >&2
+  exit 2
+fi
+
+if [[ -n "$BASE_REF" ]]; then
+  BASE_NAME="$BASE_REF"
+else
+  BASE_NAME=""
+  for candidate in main master origin/main origin/master; do
+    if git rev-parse --verify --quiet "$candidate^{commit}" >/dev/null; then
+      BASE_NAME="$candidate"
+      break
+    fi
+  done
+  if [[ -z "$BASE_NAME" ]]; then
+    echo "error: no main/master branch found; pass --base REF" >&2
+    exit 2
+  fi
+fi
+
+if ! BASE_SHA="$(git rev-parse --verify --quiet "$BASE_NAME^{commit}" 2>/dev/null)"; then
+  echo "error: base ref not found: $BASE_NAME" >&2
+  exit 2
+fi
+
+CURRENT_BRANCH="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || echo '(detached)')"
+
+printf 'repo: %s\n' "$(git rev-parse --show-toplevel)"
+printf 'base: %s  current: %s  max age: %sd\n' "$BASE_NAME" "$CURRENT_BRANCH" "$MAX_AGE_DAYS"
