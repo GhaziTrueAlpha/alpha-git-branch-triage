@@ -3,3 +3,6 @@
 ## v0.2.0 — 2019-11-10
 - polish Add CLI option parsing, repo check, base resolution, and header output implementation notes in DEVLOG
 
+## v0.4.0 — 2020-04-11
+- record Collect branch metadata and print triage rows with recommended actions implementation notes in DEVLOG
+
