@@ -32,3 +32,28 @@ upstream_state() {
     echo "tracking"
   fi
 }
+
+recommend_action() {
+  local merged="$1" protected="$2" current="$3" ustate="$4" age="$5" max_age="$6"
+  if [[ "$current" == "yes" ]]; then echo "keep (current)"; return 0; fi
+  if [[ "$protected" == "yes" ]]; then
+    if [[ "$merged" == "yes" ]]; then echo "protected"; else echo "protected (unmerged)"; fi
+    return 0
+  fi
+  if [[ "$merged" == "yes" ]]; then echo "delete (merged)"; return 0; fi
+  if [[ "$ustate" == "gone" ]]; then echo "review (upstream gone)"; return 0; fi
+  if [[ "$age" =~ ^[0-9]+$ && "$age" -gt "$max_age" ]]; then echo "review (stale)"; return 0; fi
+  echo "keep"
+}
+
+action_code() {
+  case "$1" in
+    "keep (current)") echo "current" ;;
+    protected) echo "protected" ;;
+    "protected (unmerged)") echo "protected-unmerged" ;;
+    "delete (merged)") echo "delete" ;;
+    "review (upstream gone)") echo "review-gone" ;;
+    "review (stale)") echo "review-stale" ;;
+    *) echo "keep" ;;
+  esac
+}

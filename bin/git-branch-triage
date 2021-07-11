@@ -2,7 +2,7 @@
 # git-branch-triage - triage local git branches: age, merge state, upstream, safe prune.
 set -euo pipefail
 
-VERSION="0.2.0"
+VERSION="0.3.0"
 PRUNE_MERGED=0
 ASSUME_YES=0
 MAX_AGE_DAYS=30
@@ -76,5 +76,10 @@ fi
 
 CURRENT_BRANCH="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || echo '(detached)')"
 
-printf 'repo: %s\n' "$(git rev-parse --show-toplevel)"
-printf 'base: %s  current: %s  max age: %sd\n' "$BASE_NAME" "$CURRENT_BRANCH" "$MAX_AGE_DAYS"
+# shellcheck source=../lib/collect.sh
+source "$SCRIPT_DIR/../lib/collect.sh"
+# shellcheck source=../lib/report.sh
+source "$SCRIPT_DIR/../lib/report.sh"
+
+collect_branches
+print_report
