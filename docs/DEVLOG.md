@@ -6,3 +6,6 @@
 ## v0.4.0 — 2020-04-11
 - record Collect branch metadata and print triage rows with recommended actions implementation notes in DEVLOG
 
+## v0.6.0 — 2021-07-14
+- tighten Add summary counters for deletable, stale, and gone-upstream branches implementation notes in DEVLOG
+
