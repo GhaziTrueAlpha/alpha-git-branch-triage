@@ -9,3 +9,6 @@
 ## v0.6.0 — 2021-07-14
 - tighten Add summary counters for deletable, stale, and gone-upstream branches implementation notes in DEVLOG
 
+## v0.7.0 — 2021-07-23
+- summarize Add summary counters for deletable, stale, and gone-upstream branches implementation notes in DEVLOG
+
