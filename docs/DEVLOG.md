@@ -12,3 +12,6 @@
 ## v0.7.0 — 2021-07-23
 - summarize Add summary counters for deletable, stale, and gone-upstream branches implementation notes in DEVLOG
 
+## v0.10.0 — 2022-10-05
+- tighten Add regression suite building temporary git repos to verify triage and pruning implementation...
+
