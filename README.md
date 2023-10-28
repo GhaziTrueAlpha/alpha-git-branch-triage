@@ -4,15 +4,15 @@
 
 **Stack:** Bash / Shell
 
-**Status:** v0.10.0 development checkpoint (2022-10-05)
+**Status:** v0.12.0 development checkpoint (2023-10-28)
 
 ## Recent checkpoints
-- v0.5.0 (2021-07-11): Collect branch metadata and print triage rows with recommended actions
-- v0.6.0 (2021-07-14): tighten Add summary counters for deletable, stale, and gone-upstream branches implementation notes in DEVLOG
 - v0.7.0 (2021-07-23): summarize Add summary counters for deletable, stale, and gone-upstream branches implementation notes in DEVLOG
 - v0.8.0 (2021-09-17): Add summary counters for deletable, stale, and gone-upstream branches
 - v0.9.0 (2022-09-24): Add guarded --prune-merged flow with confirmation and non-interactive refusal
 - v0.10.0 (2022-10-05): tighten Add regression suite building temporary git repos to verify triage and pruning implementation...
+- v0.11.0 (2023-10-18): Add regression suite building temporary git repos to verify triage and pruning
+- v0.12.0 (2023-10-28): refine Add --porcelain tab-separated output mode for scripts and dashboards implementation notes in DEVLOG
 
 ## Next milestone
-- v0.11.0: Add regression suite building temporary git repos to verify triage and pruning
+- v0.13.0: Add --porcelain tab-separated output mode for scripts and dashboards

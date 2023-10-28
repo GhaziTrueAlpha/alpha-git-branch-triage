@@ -15,3 +15,6 @@
 ## v0.10.0 — 2022-10-05
 - tighten Add regression suite building temporary git repos to verify triage and pruning implementation...
 
+## v0.12.0 — 2023-10-28
+- refine Add --porcelain tab-separated output mode for scripts and dashboards implementation notes in DEVLOG
+
