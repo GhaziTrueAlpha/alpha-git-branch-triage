@@ -2,9 +2,10 @@
 # git-branch-triage - triage local git branches: age, merge state, upstream, safe prune.
 set -euo pipefail
 
-VERSION="0.5.0"
+VERSION="0.7.0"
 PRUNE_MERGED=0
 ASSUME_YES=0
+PORCELAIN=0
 MAX_AGE_DAYS=30
 BASE_REF=""
 
@@ -14,7 +15,7 @@ source "$SCRIPT_DIR/../lib/triage-lib.sh"
 
 usage() {
   cat <<'EOF'
-usage: git-branch-triage [--prune-merged] [--yes] [--max-age DAYS] [--base REF] [--help] [--version]
+usage: git-branch-triage [--prune-merged] [--yes] [--porcelain] [--max-age DAYS] [--base REF] [--help] [--version]
 
 Reports local branches with last-commit age, merge status into the base branch,
 and upstream state. Nothing is deleted unless --prune-merged is given.
@@ -25,6 +26,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --prune-merged) PRUNE_MERGED=1; shift ;;
     --yes) ASSUME_YES=1; shift ;;
+    --porcelain) PORCELAIN=1; shift ;;
     --max-age)
       if [[ $# -lt 2 || ! "$2" =~ ^[0-9]+$ ]]; then
         echo "error: --max-age needs a non-negative integer" >&2
@@ -47,6 +49,11 @@ while [[ $# -gt 0 ]]; do
     *) echo "error: unexpected argument: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
+
+if [[ "$PORCELAIN" -eq 1 && "$PRUNE_MERGED" -eq 1 ]]; then
+  echo "error: --porcelain cannot be combined with --prune-merged" >&2
+  exit 2
+fi
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "error: not inside a git work tree" >&2
@@ -84,6 +91,12 @@ source "$SCRIPT_DIR/../lib/report.sh"
 source "$SCRIPT_DIR/../lib/prune.sh"
 
 collect_branches
+
+if [[ "$PORCELAIN" -eq 1 ]]; then
+  print_porcelain
+  exit 0
+fi
+
 print_report
 
 if [[ "$PRUNE_MERGED" -eq 1 ]]; then

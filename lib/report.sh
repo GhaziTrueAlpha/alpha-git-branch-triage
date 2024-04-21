@@ -19,3 +19,10 @@ print_report() {
   printf '\nsummary: %d branches, %d merged-deletable, %d stale (>%sd), %d upstream-gone\n' \
     "$total" "$deletable" "$stale" "$MAX_AGE_DAYS" "$gone"
 }
+
+print_porcelain() {
+  local i
+  for ((i = 0; i < ${#BRANCH_NAMES[@]}; i++)); do
+    printf '%s\t%s\t%s\t%s\t%s\n' "${BRANCH_NAMES[$i]}" "${BRANCH_AGE[$i]}" "${BRANCH_MERGED[$i]}" "${BRANCH_USTATE[$i]}" "${BRANCH_CODE[$i]}"
+  done
+}
