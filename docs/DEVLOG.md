@@ -18,3 +18,6 @@
 ## v0.12.0 — 2023-10-28
 - refine Add --porcelain tab-separated output mode for scripts and dashboards implementation notes in DEVLOG
 
+## v0.14.0 — 2024-04-29
+- summarize Add repeatable --protect glob patterns layered over built-in protected names implementation...
+
