@@ -2,7 +2,7 @@
 # git-branch-triage - triage local git branches: age, merge state, upstream, safe prune.
 set -euo pipefail
 
-VERSION="0.7.0"
+VERSION="0.8.0"
 PRUNE_MERGED=0
 ASSUME_YES=0
 PORCELAIN=0
@@ -15,10 +15,11 @@ source "$SCRIPT_DIR/../lib/triage-lib.sh"
 
 usage() {
   cat <<'EOF'
-usage: git-branch-triage [--prune-merged] [--yes] [--porcelain] [--max-age DAYS] [--base REF] [--help] [--version]
+usage: git-branch-triage [--prune-merged] [--yes] [--porcelain] [--max-age DAYS] [--base REF] [--protect GLOB]... [--help] [--version]
 
 Reports local branches with last-commit age, merge status into the base branch,
 and upstream state. Nothing is deleted unless --prune-merged is given.
+  --protect GLOB   additional protected branch pattern (repeatable)
 EOF
 }
 
@@ -41,6 +42,14 @@ while [[ $# -gt 0 ]]; do
         exit 2
       fi
       BASE_REF="$2"
+      shift 2
+      ;;
+    --protect)
+      if [[ $# -lt 2 || -z "$2" ]]; then
+        echo "error: --protect needs a glob pattern" >&2
+        exit 2
+      fi
+      EXTRA_PROTECTED+=("$2")
       shift 2
       ;;
     --help|-h) usage; exit 0 ;;

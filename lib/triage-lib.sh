@@ -1,8 +1,18 @@
 #!/usr/bin/env bash
 # triage-lib.sh - pure helpers for git-branch-triage
 
+EXTRA_PROTECTED=()
+
 is_protected_branch() {
-  local name="$1"
+  local name="$1" pattern
+  if [[ "${#EXTRA_PROTECTED[@]}" -gt 0 ]]; then
+    for pattern in "${EXTRA_PROTECTED[@]}"; do
+      # shellcheck disable=SC2254
+      case "$name" in
+        $pattern) return 0 ;;
+      esac
+    done
+  fi
   case "$name" in
     main|master|develop|trunk) return 0 ;;
     release/*|hotfix/*|dependabot/*) return 0 ;;
