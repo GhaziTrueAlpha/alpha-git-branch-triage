@@ -4,15 +4,15 @@
 
 **Stack:** Bash / Shell
 
-**Status:** v0.14.0 development checkpoint (2024-04-29)
+**Status:** v0.16.0 development checkpoint (2024-11-20)
 
 ## Recent checkpoints
-- v0.9.0 (2022-09-24): Add guarded --prune-merged flow with confirmation and non-interactive refusal
-- v0.10.0 (2022-10-05): tighten Add regression suite building temporary git repos to verify triage and pruning implementation...
 - v0.11.0 (2023-10-18): Add regression suite building temporary git repos to verify triage and pruning
 - v0.12.0 (2023-10-28): refine Add --porcelain tab-separated output mode for scripts and dashboards implementation notes in DEVLOG
 - v0.13.0 (2024-04-21): Add --porcelain tab-separated output mode for scripts and dashboards
 - v0.14.0 (2024-04-29): summarize Add repeatable --protect glob patterns layered over built-in protected names implementation...
+- v0.15.0 (2024-11-17): Add repeatable --protect glob patterns layered over built-in protected names
+- v0.16.0 (2024-11-20): document Detect branches checked out in linked worktrees and protect them from pruning implementation...
 
 ## Next milestone
-- v0.15.0: Add repeatable --protect glob patterns layered over built-in protected names
+- v0.17.0: Detect branches checked out in linked worktrees and protect them from pruning

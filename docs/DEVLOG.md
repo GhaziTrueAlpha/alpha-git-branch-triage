@@ -21,3 +21,6 @@
 ## v0.14.0 — 2024-04-29
 - summarize Add repeatable --protect glob patterns layered over built-in protected names implementation...
 
+## v0.16.0 — 2024-11-20
+- document Detect branches checked out in linked worktrees and protect them from pruning implementation...
+
