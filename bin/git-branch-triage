@@ -2,7 +2,7 @@
 # git-branch-triage - triage local git branches: age, merge state, upstream, safe prune.
 set -euo pipefail
 
-VERSION="0.8.0"
+VERSION="0.9.0"
 PRUNE_MERGED=0
 ASSUME_YES=0
 PORCELAIN=0
@@ -68,6 +68,8 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "error: not inside a git work tree" >&2
   exit 2
 fi
+
+load_worktree_branches
 
 if [[ -n "$BASE_REF" ]]; then
   BASE_NAME="$BASE_REF"

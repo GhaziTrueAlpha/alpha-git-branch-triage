@@ -2,6 +2,7 @@
 # triage-lib.sh - pure helpers for git-branch-triage
 
 EXTRA_PROTECTED=()
+declare -A WORKTREE_BRANCHES=()
 
 is_protected_branch() {
   local name="$1" pattern
@@ -43,9 +44,28 @@ upstream_state() {
   fi
 }
 
+load_worktree_branches() {
+  WORKTREE_BRANCHES=()
+  local line ref
+  while IFS= read -r line; do
+    case "$line" in
+      "branch refs/heads/"*)
+        ref="${line#branch refs/heads/}"
+        WORKTREE_BRANCHES["$ref"]=1
+        ;;
+    esac
+  done < <(git worktree list --porcelain 2>/dev/null || true)
+}
+
+is_worktree_branch() {
+  local name="$1"
+  [[ -n "${WORKTREE_BRANCHES[$name]:-}" ]]
+}
+
 recommend_action() {
-  local merged="$1" protected="$2" current="$3" ustate="$4" age="$5" max_age="$6"
+  local merged="$1" protected="$2" current="$3" worktree="$4" ustate="$5" age="$6" max_age="$7"
   if [[ "$current" == "yes" ]]; then echo "keep (current)"; return 0; fi
+  if [[ "$worktree" == "yes" ]]; then echo "keep (worktree)"; return 0; fi
   if [[ "$protected" == "yes" ]]; then
     if [[ "$merged" == "yes" ]]; then echo "protected"; else echo "protected (unmerged)"; fi
     return 0
@@ -59,6 +79,7 @@ recommend_action() {
 action_code() {
   case "$1" in
     "keep (current)") echo "current" ;;
+    "keep (worktree)") echo "worktree" ;;
     protected) echo "protected" ;;
     "protected (unmerged)") echo "protected-unmerged" ;;
     "delete (merged)") echo "delete" ;;

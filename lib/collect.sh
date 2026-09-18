@@ -8,12 +8,13 @@ BRANCH_UPSTREAM=()
 BRANCH_USTATE=()
 BRANCH_ACTION=()
 BRANCH_CODE=()
+BRANCH_WORKTREE=()
 BRANCH_DELETABLE=()
 
 collect_branches() {
   BRANCH_NAMES=(); BRANCH_AGE=(); BRANCH_MERGED=(); BRANCH_UPSTREAM=()
-  BRANCH_USTATE=(); BRANCH_ACTION=(); BRANCH_CODE=(); BRANCH_DELETABLE=()
-  local name sha cdate upstream track age merged protected is_current ustate action code deletable
+  BRANCH_USTATE=(); BRANCH_ACTION=(); BRANCH_CODE=(); BRANCH_WORKTREE=(); BRANCH_DELETABLE=()
+  local name sha cdate upstream track age merged protected is_current worktree ustate action code deletable
   while IFS=$'\t' read -r name sha cdate upstream track; do
     [[ -z "$name" ]] && continue
     age="$(age_days_from_iso "$cdate")"
@@ -22,11 +23,13 @@ collect_branches() {
     if is_protected_branch "$name"; then protected="yes"; fi
     is_current="no"
     if [[ "$name" == "$CURRENT_BRANCH" ]]; then is_current="yes"; fi
+    worktree="no"
+    if is_worktree_branch "$name"; then worktree="yes"; fi
     ustate="$(upstream_state "$upstream" "$track")"
-    action="$(recommend_action "$merged" "$protected" "$is_current" "$ustate" "$age" "$MAX_AGE_DAYS")"
+    action="$(recommend_action "$merged" "$protected" "$is_current" "$worktree" "$ustate" "$age" "$MAX_AGE_DAYS")"
     code="$(action_code "$action")"
     deletable="no"
-    if [[ "$merged" == "yes" && "$protected" == "no" && "$is_current" == "no" ]]; then deletable="yes"; fi
+    if [[ "$merged" == "yes" && "$protected" == "no" && "$is_current" == "no" && "$worktree" == "no" ]]; then deletable="yes"; fi
     BRANCH_NAMES+=("$name")
     BRANCH_AGE+=("$age")
     BRANCH_MERGED+=("$merged")
@@ -34,6 +37,7 @@ collect_branches() {
     BRANCH_USTATE+=("$ustate")
     BRANCH_ACTION+=("$action")
     BRANCH_CODE+=("$code")
+    BRANCH_WORKTREE+=("$worktree")
     BRANCH_DELETABLE+=("$deletable")
   done < <(git for-each-ref --format='%(refname:short)%09%(objectname)%09%(committerdate:iso-strict)%09%(upstream:short)%09%(upstream:track)' refs/heads)
 }
