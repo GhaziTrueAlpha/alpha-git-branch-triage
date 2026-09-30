@@ -24,3 +24,6 @@
 ## v0.16.0 — 2024-11-20
 - document Detect branches checked out in linked worktrees and protect them from pruning implementation...
 
+## v0.18.0 — 2026-09-30
+- tighten Extend tests for worktree protection, porcelain rows, and custom --protect globs implementation...
+
