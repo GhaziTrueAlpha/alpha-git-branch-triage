@@ -30,6 +30,8 @@ git add fresh.txt
 git commit -qm "fresh work"
 git checkout -q main
 git branch release/1.0
+git branch feature/merged-wt main
+git worktree add -q "$WORK/wt-merged" feature/merged-wt
 git init -q --bare "$WORK/origin.git"
 git remote add origin "$WORK/origin.git"
 git checkout -qb feature/gone-upstream
@@ -45,17 +47,34 @@ printf '%s\n' "$out" | grep -qF 'base: main  current: main  max age: 30s'
 printf '%s\n' "$out" | grep -qF 'delete (merged)'
 printf '%s\n' "$out" | grep -qF 'review (stale)'
 printf '%s\n' "$out" | grep -qF 'review (upstream gone)'
-printf '%s\n' "$out" | grep -qF 'protected'
+printf '%s\n' "$out" | grep -qF 'keep (worktree)'
 printf '%s\n' "$out" | grep -qF 'keep (current)'
-printf '%s\n' "$out" | grep -qF 'summary: 6 branches, 1 merged-deletable, 1 stale (>30d), 1 upstream-gone'
+printf '%s\n' "$out" | grep -qF 'summary: 7 branches, 1 merged-deletable, 1 stale (>30d), 1 upstream-gone'
 
 wide_out="$(triage --max-age 99999)"
 printf '%s\n' "$wide_out" | grep -qF '0 stale (>99999d)'
 
+protect_out="$(triage --protect 'feature/fresh*')"
+printf '%s\n' "$protect_out" | grep -qF 'protected (unmerged)'
+
+porc="$(triage --porcelain)"
+line_count="$(printf '%s\n' "$porc" | wc -l | tr -d ' ')"
+[ "$line_count" -eq 7 ] || { echo "FAIL: expected 7 porcelain rows, got $line_count" >&2; exit 1; }
+printf '%s\n' "$porc" | grep -qF 'feature/merged-old'
+printf '%s\n' "$porc" | grep -qF 'delete'
+printf '%s\n' "$porc" | grep -qF 'keep (worktree)' && { echo "FAIL: porcelain leaked human action" >&2; exit 1; } || true
+if printf '%s\n' "$porc" | grep -qF 'BRANCH'; then
+  echo "FAIL: porcelain printed table header" >&2
+  exit 1
+fi
+
 set +e
+triage --porcelain --prune-merged >/dev/null 2>&1
+combo_rc=$?
 triage --prune-merged </dev/null >/dev/null 2>&1
 refuse_rc=$?
 set -e
+[ "$combo_rc" -eq 2 ] || { echo "FAIL: porcelain+prune exit $combo_rc" >&2; exit 1; }
 [ "$refuse_rc" -eq 3 ] || { echo "FAIL: expected refusal exit 3, got $refuse_rc" >&2; exit 1; }
 git rev-parse --verify --quiet refs/heads/feature/merged-old >/dev/null || { echo "FAIL: branch deleted despite refusal" >&2; exit 1; }
 
@@ -67,6 +86,7 @@ if git rev-parse --verify --quiet refs/heads/feature/merged-old >/dev/null; then
   exit 1
 fi
 git rev-parse --verify --quiet refs/heads/release/1.0 >/dev/null || { echo "FAIL: protected release branch removed" >&2; exit 1; }
+git rev-parse --verify --quiet refs/heads/feature/merged-wt >/dev/null || { echo "FAIL: worktree branch removed" >&2; exit 1; }
 git rev-parse --verify --quiet refs/heads/feature/stale-wip >/dev/null || { echo "FAIL: unmerged branch removed" >&2; exit 1; }
 
 again_out="$(triage --prune-merged --yes)"
@@ -88,4 +108,4 @@ set -e
 [ "$bad_rc" -eq 2 ] || { echo "FAIL: bad option exit $bad_rc" >&2; exit 1; }
 [ "$base_rc" -eq 2 ] || { echo "FAIL: bad base exit $base_rc" >&2; exit 1; }
 [ "$norepo_rc" -eq 2 ] || { echo "FAIL: no repo exit $norepo_rc" >&2; exit 1; }
-echo "all git-branch-triage baseline tests passed"
+echo "all git-branch-triage tests passed"
