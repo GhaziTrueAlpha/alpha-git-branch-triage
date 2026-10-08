@@ -27,3 +27,6 @@
 ## v0.18.0 — 2026-09-30
 - tighten Extend tests for worktree protection, porcelain rows, and custom --protect globs implementation...
 
+## v0.20.0 — 2026-10-08
+- tighten Move base detection into library with origin/HEAD and develop fallbacks implementation notes in DEVLOG
+
