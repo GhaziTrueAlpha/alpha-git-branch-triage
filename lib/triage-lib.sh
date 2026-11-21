@@ -21,6 +21,28 @@ is_protected_branch() {
   esac
 }
 
+detect_base_ref() {
+  local candidate ref
+  for candidate in main master; do
+    if git rev-parse --verify --quiet "refs/heads/$candidate^{commit}" >/dev/null; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  ref="$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)"
+  if [[ -n "$ref" ]] && git rev-parse --verify --quiet "$ref^{commit}" >/dev/null; then
+    echo "$ref"
+    return 0
+  fi
+  for candidate in origin/main origin/master develop; do
+    if git rev-parse --verify --quiet "$candidate^{commit}" >/dev/null; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  return 0
+}
+
 age_days_from_iso() {
   local iso="$1" then_s now_s diff
   if ! then_s="$(date -d "$iso" +%s 2>/dev/null)"; then

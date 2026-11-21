@@ -2,7 +2,7 @@
 # git-branch-triage - triage local git branches: age, merge state, upstream, safe prune.
 set -euo pipefail
 
-VERSION="0.9.0"
+VERSION="0.9.2"
 PRUNE_MERGED=0
 ASSUME_YES=0
 PORCELAIN=0
@@ -29,8 +29,8 @@ while [[ $# -gt 0 ]]; do
     --yes) ASSUME_YES=1; shift ;;
     --porcelain) PORCELAIN=1; shift ;;
     --max-age)
-      if [[ $# -lt 2 || ! "$2" =~ ^[0-9]+$ ]]; then
-        echo "error: --max-age needs a non-negative integer" >&2
+      if [[ $# -lt 2 || ! "$2" =~ ^[0-9]+$ || ${#2} -gt 5 ]]; then
+        echo "error: --max-age needs an integer between 0 and 36500" >&2
         exit 2
       fi
       MAX_AGE_DAYS="$2"
@@ -74,15 +74,9 @@ load_worktree_branches
 if [[ -n "$BASE_REF" ]]; then
   BASE_NAME="$BASE_REF"
 else
-  BASE_NAME=""
-  for candidate in main master origin/main origin/master; do
-    if git rev-parse --verify --quiet "$candidate^{commit}" >/dev/null; then
-      BASE_NAME="$candidate"
-      break
-    fi
-  done
+  BASE_NAME="$(detect_base_ref)"
   if [[ -z "$BASE_NAME" ]]; then
-    echo "error: no main/master branch found; pass --base REF" >&2
+    echo "error: no base branch found; pass --base REF" >&2
     exit 2
   fi
 fi

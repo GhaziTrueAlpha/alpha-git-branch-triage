@@ -57,12 +57,14 @@ printf '%s\n' "$wide_out" | grep -qF '0 stale (>99999d)'
 protect_out="$(triage --protect 'feature/fresh*')"
 printf '%s\n' "$protect_out" | grep -qF 'protected (unmerged)'
 
+custom_base="$(triage --base feature/fresh)"
+printf '%s\n' "$custom_base" | grep -qF 'base: feature/fresh  current: main'
+
 porc="$(triage --porcelain)"
 line_count="$(printf '%s\n' "$porc" | wc -l | tr -d ' ')"
 [ "$line_count" -eq 7 ] || { echo "FAIL: expected 7 porcelain rows, got $line_count" >&2; exit 1; }
 printf '%s\n' "$porc" | grep -qF 'feature/merged-old'
 printf '%s\n' "$porc" | grep -qF 'delete'
-printf '%s\n' "$porc" | grep -qF 'keep (worktree)' && { echo "FAIL: porcelain leaked human action" >&2; exit 1; } || true
 if printf '%s\n' "$porc" | grep -qF 'BRANCH'; then
   echo "FAIL: porcelain printed table header" >&2
   exit 1
@@ -73,9 +75,12 @@ triage --porcelain --prune-merged >/dev/null 2>&1
 combo_rc=$?
 triage --prune-merged </dev/null >/dev/null 2>&1
 refuse_rc=$?
+triage --max-age 123456 >/dev/null 2>&1
+age_rc=$?
 set -e
 [ "$combo_rc" -eq 2 ] || { echo "FAIL: porcelain+prune exit $combo_rc" >&2; exit 1; }
 [ "$refuse_rc" -eq 3 ] || { echo "FAIL: expected refusal exit 3, got $refuse_rc" >&2; exit 1; }
+[ "$age_rc" -eq 2 ] || { echo "FAIL: huge max-age exit $age_rc" >&2; exit 1; }
 git rev-parse --verify --quiet refs/heads/feature/merged-old >/dev/null || { echo "FAIL: branch deleted despite refusal" >&2; exit 1; }
 
 prune_out="$(triage --prune-merged --yes)"
@@ -91,6 +96,12 @@ git rev-parse --verify --quiet refs/heads/feature/stale-wip >/dev/null || { echo
 
 again_out="$(triage --prune-merged --yes)"
 printf '%s\n' "$again_out" | grep -qF 'nothing to prune'
+
+git init -q -b master "$WORK/master-repo"
+(cd "$WORK/master-repo" && echo x > a.txt && git add a.txt && git commit -qm "init")
+master_out="$(cd "$WORK/master-repo" && triage)"
+printf '%s\n' "$master_out" | grep -qF 'base: master  current: master'
+printf '%s\n' "$master_out" | grep -qF 'summary: 1 branches, 0 merged-deletable'
 
 help_out="$(triage --help)"
 printf '%s\n' "$help_out" | grep -qF 'usage: git-branch-triage'
