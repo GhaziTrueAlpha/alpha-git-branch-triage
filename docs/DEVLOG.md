@@ -30,3 +30,6 @@
 ## v0.20.0 — 2026-10-08
 - tighten Move base detection into library with origin/HEAD and develop fallbacks implementation notes in DEVLOG
 
+## v0.22.0 — 2026-11-26
+- expand Add deletion-time safety re-checks, git presence guard, and final prune tests implementation notes...
+
