@@ -106,7 +106,7 @@ printf '%s\n' "$master_out" | grep -qF 'summary: 1 branches, 0 merged-deletable'
 help_out="$(triage --help)"
 printf '%s\n' "$help_out" | grep -qF 'usage: git-branch-triage'
 ver_out="$(triage --version)"
-printf '%s\n' "$ver_out" | grep -qF 'git-branch-triage'
+printf '%s\n' "$ver_out" | grep -qF 'git-branch-triage 1.0.0'
 
 set +e
 triage --bogus >/dev/null 2>&1

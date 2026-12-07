@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# prune.sh - confirm and delete merged, unprotected branches
+# prune.sh - confirm and delete merged, unprotected branches with deletion-time re-checks
 
 prune_merged() {
-  local i answer rc=0 pruned=0 branch
+  local i answer rc=0 pruned=0 skipped=0 branch
   local targets=()
   for ((i = 0; i < ${#BRANCH_NAMES[@]}; i++)); do
     if [[ "${BRANCH_DELETABLE[$i]}" == "yes" ]]; then targets+=("${BRANCH_NAMES[$i]}"); fi
@@ -27,6 +27,11 @@ prune_merged() {
   printf 'pruning %d branch(es):\n' "${#targets[@]}"
   for ((i = 0; i < ${#targets[@]}; i++)); do
     branch="${targets[$i]}"
+    if [[ "$branch" == "$CURRENT_BRANCH" ]] || is_worktree_branch "$branch" || is_protected_branch "$branch"; then
+      echo "skipped: $branch (safety re-check)" >&2
+      skipped=$((skipped + 1))
+      continue
+    fi
     if git branch -d "$branch"; then
       echo "deleted: $branch"
       pruned=$((pruned + 1))
@@ -36,5 +41,6 @@ prune_merged() {
     fi
   done
   printf 'pruned %d of %d branch(es)\n' "$pruned" "${#targets[@]}"
+  if [[ "$skipped" -gt 0 && "$rc" -eq 0 ]]; then rc=3; fi
   return "$rc"
 }

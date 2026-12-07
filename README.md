@@ -1,18 +1,37 @@
 # Stale Branch Triage
 
-> Local git clones accumulate dozens of branches: some are already merged, some have a deleted upstream, and some are months stale, yet deleting the wrong one is painful to undo. This Bash 5 tool inspects every local branch, reports age, merge status into a smartly detected base branch, upstream state, and a recommended action, then optionally deletes only merged branches that are neither protected nor checked out in any worktree. A porcelain mode keeps output script-friendly.
+Local git clones accumulate dozens of branches: some are already merged, some have a deleted upstream, and some are months stale, yet deleting the wrong one is painful to undo. This Bash 5 tool inspects every local branch, reports age, merge status into a smartly detected base branch, upstream state, and a recommended action, then optionally deletes only merged branches that are neither protected nor checked out in any worktree. A porcelain mode keeps output script-friendly.
 
-**Stack:** Bash / Shell
+**Stack:** Bash / Shell  
+**Edition:** Public  
+**Maintainer:** Alpha Insiders
 
-**Status:** v0.22.0 development checkpoint (2026-11-26)
+## Features
+- Base detection across main, master, origin/HEAD, origin/main, origin/master, and develop with --base override
+- Per-branch classification for current, extra worktree, protected globs, merged, stale, and gone upstream
+- Safe --prune-merged flow with interactive confirmation, non-interactive refusal unless --yes is passed, and deletion-time re-checks
+- Porcelain tab-separated mode, --protect glob patterns, and a self-contained test suite that builds real temporary repositories and worktrees
 
-## Recent checkpoints
-- v0.17.0 (2026-09-18): Detect branches checked out in linked worktrees and protect them from pruning
-- v0.18.0 (2026-09-30): tighten Extend tests for worktree protection, porcelain rows, and custom --protect globs implementation...
-- v0.19.0 (2026-10-06): Extend tests for worktree protection, porcelain rows, and custom --protect globs
-- v0.20.0 (2026-10-08): tighten Move base detection into library with origin/HEAD and develop fallbacks implementation notes in DEVLOG
-- v0.21.0 (2026-11-21): Move base detection into library with origin/HEAD and develop fallbacks
-- v0.22.0 (2026-11-26): expand Add deletion-time safety re-checks, git presence guard, and final prune tests implementation notes...
+## Quick start
+```bash
+Run bin/git-branch-triage inside any git repository. Add --max-age 60 to change staleness, --protect "release/*" to protect more patterns, --porcelain for scripts, or --prune-merged --yes to delete merged branches. Exit codes: 0 ok, 2 usage or repository error, 3 prune refused or failed.
+```
 
-## Next milestone
-- v1.0.0: Add deletion-time safety re-checks, git presence guard, and final prune tests
+## Project layout
+- `CHANGELOG.md`
+- `LICENSE`
+- `README.md`
+- `VERSION`
+- `bin/git-branch-triage`
+- `docs/DEVLOG.md`
+- `lib/collect.sh`
+- `lib/prune.sh`
+- `lib/report.sh`
+- `lib/triage-lib.sh`
+- `test/run-tests.sh`
+
+## Versioning
+This repository follows a versioned commit timeline: each commit in the history records a concrete milestone, starting from 0.1.0 up to v1.0.0. See `CHANGELOG.md` for the full release timeline.
+
+## License
+MIT © 2026 Alpha Insiders
